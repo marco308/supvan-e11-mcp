@@ -24,7 +24,7 @@ async def _stop(args) -> None:
 async def _print(args) -> None:
     spec = render.LabelSpec(
         text=args.text.replace("\\n", "\n"), length_mm=args.length, font=args.font, size=args.size,
-        align=args.align, qr=args.qr, border=args.border, invert=args.invert,
+        align=args.align, qr=args.qr, border=args.border, invert=args.invert, cut_line=args.cut_line,
     )
     img = render.render(spec)
     if args.preview:
@@ -52,6 +52,7 @@ def main() -> None:
     pr.add_argument("--qr", help="put a QR code with this data at the left end")
     pr.add_argument("--border", action="store_true")
     pr.add_argument("--invert", action="store_true")
+    pr.add_argument("--cut-line", action="store_true", help="dashed line at the end, to cut a short label off")
     pr.add_argument("--density", type=int, default=4)
     pr.add_argument("--preview", help="save a PNG preview here")
     pr.add_argument("--dry-run", action="store_true", help="render only, do not print")

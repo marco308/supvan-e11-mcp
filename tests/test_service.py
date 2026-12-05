@@ -126,3 +126,12 @@ def test_health_is_open_but_says_nothing_about_the_printer(client):
     assert c.get("/api/health").json() == {"ok": True}
     assert c.get("/api/radios").status_code == 401
     assert c.get("/api/radios", headers=AUTH).json() == {"ok": True, "printers_seen": []}
+
+
+def test_rest_preview_takes_cut_line(client):
+    c, _ = client
+    body = {"text": "M3x8", "length_mm": 35}
+    plain = c.post("/api/labels/preview", json=body, headers=AUTH)
+    cut = c.post("/api/labels/preview", json=body | {"cut_line": True}, headers=AUTH)
+    assert plain.status_code == cut.status_code == 200
+    assert plain.content != cut.content

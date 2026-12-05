@@ -28,6 +28,7 @@ FONTS = {
 
 HEIGHT = P.HEAD_DOTS
 EDGE = 4  # dots kept clear at each edge, across and along the tape
+CUT_DASH, CUT_GAP = 6, 4  # the cut line's dashes and gaps, in dots
 
 # Limits on what a caller may ask for, so one request can't make the service
 # draw (and hold in memory) an enormous image.
@@ -76,6 +77,7 @@ class LabelSpec:
     qr: str | None = None  # data for a QR code at the left end
     border: bool = False
     invert: bool = False
+    cut_line: bool = False  # dashed line at the far end: where to cut a short label
 
 
 def _font(name: str, size: int) -> ImageFont.FreeTypeFont:
@@ -141,6 +143,16 @@ def render(spec: LabelSpec) -> Image.Image:
         draw.rounded_rectangle([1, 1, width - 2, HEIGHT - 2], radius=8, outline=0, width=2)
         x0, x1 = x0 + 4, x1 - 4
         inner_h -= 8
+
+    if spec.cut_line:
+        # A label drawn shorter than the die-cut label it prints on (a 35 mm
+        # label on 40 mm stock) leaves a blank end; this dashed line marks where
+        # to cut it off. The printer skips the last MARGIN_DOTS columns, so the
+        # line sits just inside them, and the text keeps clear of it.
+        x = width - P.MARGIN_DOTS - 2
+        for y in range(0, HEIGHT, CUT_DASH + CUT_GAP):
+            draw.rectangle([x, y, x + 1, min(y + CUT_DASH, HEIGHT) - 1], fill=0)
+        x1 = min(x1, x - 3)
 
     if spec.qr:
         code = qr_image(spec.qr, inner_h)
