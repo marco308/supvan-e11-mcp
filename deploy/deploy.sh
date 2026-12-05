@@ -18,8 +18,12 @@ export NGINX_CONF_HASH="$(sha256sum nginx.conf | cut -c1-12)"
 if [[ ! -s secrets/clients.json ]]; then
     echo "No client tokens yet; add one with: deploy/tokens.py add <client-name>" >&2
 fi
-docker compose -f compose.yml pull
-docker compose -f compose.yml up -d
+# LABEL_COMPOSE_FILE: a local variant of compose.yml, e.g. one that stays off
+# the Swarm overlay network (a Compose container on an overlay can lose its
+# attachment when it restarts).
+compose_file="${LABEL_COMPOSE_FILE:-compose.yml}"
+docker compose -f "$compose_file" pull
+docker compose -f "$compose_file" up -d
 
 # The nginx front door is a Swarm stack, and only a manager can deploy one.
 # The Bluetooth host may be a worker: then send this step to SWARM_MANAGER if
