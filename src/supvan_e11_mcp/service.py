@@ -46,7 +46,7 @@ from .tools import Labels, build_server, png
 
 log = logging.getLogger("service")
 
-TEXT_FIELDS = {"text", "length_mm", "font", "size", "align", "qr", "border", "invert"}
+TEXT_FIELDS = {"text", "length_mm", "font", "size", "align", "qr", "border", "invert", "cut_line"}
 
 
 class HubBackend:

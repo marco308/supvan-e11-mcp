@@ -134,7 +134,8 @@ The bridge logs to `~/Library/Logs/label-printer-bridge.log`. Set
 
 Labels take `text` (`\n` for a second line), `length_mm` (defaults to the loaded
 label), `font` (sans-bold, sans, condensed-bold, condensed, serif, mono; bundled DejaVu), `size`, `align`, `qr`,
-`border` and `invert`.
+`border`, `invert` and `cut_line`. A label drawn shorter than the die-cut label it prints on
+(35 mm on 40 mm stock, say) leaves a blank end; `cut_line` draws a dashed line where to cut it off.
 
 **Printing needs a preview.** `print_label` takes the `preview_id` a preview returned and
 prints exactly that picture, so an agent can't print a label nobody was shown. Each preview

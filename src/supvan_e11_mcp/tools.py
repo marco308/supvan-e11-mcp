@@ -188,6 +188,7 @@ def build_server(labels: Labels, who: Callable[[], str] = lambda: "-", previews:
         qr: str | None = None,
         border: bool = False,
         invert: bool = False,
+        cut_line: bool = False,
     ) -> list:
         """Draw a text label and return a picture of it, and a preview_id, without printing.
 
@@ -198,9 +199,12 @@ def build_server(labels: Labels, who: Callable[[], str] = lambda: "-", previews:
         align: left, center or right.
         qr: if set, a QR code holding this text/URL goes at the left end.
         border: draw a rounded border. invert: white text on black.
+        cut_line: a dashed line at the far end, for a label shorter than the loaded
+            die-cut one: it shows where to cut off the blank end.
         """
         img = await labels.text_image(
-            text=text, length_mm=length_mm, font=font, size=size, align=align, qr=qr, border=border, invert=invert
+            text=text, length_mm=length_mm, font=font, size=size, align=align, qr=qr, border=border, invert=invert,
+            cut_line=cut_line,
         )
         return shown(img)
 
