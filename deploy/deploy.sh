@@ -26,7 +26,11 @@ docker compose -f compose.yml up -d
 # it's set, or say how to run it from a machine that can reach a manager.
 # Swarm reads stack.yml and nginx.conf here, on the client, so any checkout of
 # the same commit will do.
-if [[ -n "${SWARM_MANAGER:-}" ]]; then
+# LABEL_PROXY=none: something else (a Traefik file route, say) already sends
+# LABEL_HOST to port 8799, and a second router for the same host would clash.
+if [[ "${LABEL_PROXY:-swarm}" == "none" ]]; then
+    echo "Proxy stack not deployed (LABEL_PROXY=none)."
+elif [[ -n "${SWARM_MANAGER:-}" ]]; then
     docker -H "$SWARM_MANAGER" stack deploy -c stack.yml labels-proxy
 elif [[ "$(docker info --format '{{.Swarm.ControlAvailable}}')" == "true" ]]; then
     docker stack deploy -c stack.yml labels-proxy
@@ -35,7 +39,8 @@ else
 
 The service is updated. The proxy stack was skipped: this node isn't a Swarm
 manager and SWARM_MANAGER isn't set. It only needs deploying when
-deploy/stack.yml or deploy/nginx.conf changed; then run this from a checkout
+deploy/stack.yml or deploy/nginx.conf changed (set LABEL_PROXY=none if
+something else routes LABEL_HOST); then run this from a checkout
 of $(git rev-parse --short HEAD) on a machine that can reach a manager:
 
   LABEL_HOST=$LABEL_HOST LABEL_NODE=$LABEL_NODE NGINX_CONF_HASH=$NGINX_CONF_HASH \\

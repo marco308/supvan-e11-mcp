@@ -93,7 +93,8 @@ small nginx front door for `LABEL_HOST`. Only a Swarm manager can deploy that
 stack: if the Bluetooth machine is a worker, set `SWARM_MANAGER` in `deploy/.env`
 (a Docker host such as `ssh://user@manager`), or leave it unset and `deploy.sh`
 skips the step and prints the command to run from a machine that can reach a
-manager. Without Swarm, `docker compose -f
+manager. If something else already routes `LABEL_HOST` to port 8799 (a Traefik
+file route, say), set `LABEL_PROXY=none` and the stack isn't deployed. Without Swarm, `docker compose -f
 deploy/compose.yml up -d` alone gives you the service on port 8799; put your
 own HTTPS proxy in front of it.
 
